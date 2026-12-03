@@ -1,10 +1,37 @@
-#include <stdio.h>
-#include <stdlib.h>
+#include "sample.h"
+#include <stdlib.h> 
 
-int main(void){
-    if (puts("Bayes Tree - C11 build working.") == EOF) {
+#define MAX_SAMPLE_ROWS 5000
+
+int main(int argc, char *argv[]){
+    if (argc != 3){
+        fprintf(stderr, "Usage: %s <sample.csv> <dictionary.csv>\n", argv[0]);
         return EXIT_FAILURE;
     }
 
+    FILE *input = fopen(argv[2], "r");
+    if (input == NULL){
+        perror(argv[2]);
+        return EXIT_FAILURE;
+    }
+
+    Dictionary dictionary;
+    int loaded = dictionary_load(input, &dictionary);
+    fclose(input);
+    if (!loaded){return EXIT_FAILURE;}
+
+    input = fopen(argv[1], "r");
+    if (input == NULL){
+        perror(argv[1]);
+        return EXIT_FAILURE;
+    }
+
+    static unsigned char values[MAX_SAMPLE_ROWS * DICTIONARY_MAX_VARIABLES];
+    size_t row_count;
+    loaded = sample_load(input, &dictionary, values, MAX_SAMPLE_ROWS, &row_count);
+    fclose(input);
+    if (!loaded){return EXIT_FAILURE;}
+
+    printf("Loaded %zu records and %zu variables.\n",row_count, dictionary.variable_count);
     return EXIT_SUCCESS;
 }
