@@ -1,5 +1,9 @@
 .DS_Store
 
-/build/
+build/*
+!build/.gitkeep
 *.o
 *.dSYM/
+
+/data/alarm/raw/alarm.bif
+/data/alarm/raw/alarm.csv
