@@ -12,7 +12,7 @@ variable_pattern = (
     r"variable\s+(\w+)\s*\{\s*type\s+discrete\s*"
     r"\[\s*(\d+)\s*\]\s*\{([^}]+)\}"
 )
-states = {} 
+states = {}
 for name, cardinality, labels in re.findall(variable_pattern, bif):
     values = [label.strip() for label in labels.split(",")]
     if name in states or len(set(values)) != len(values) or "" in values:
@@ -28,26 +28,24 @@ for child, parents in re.findall(probability_pattern, bif):
         for parent in parents.split(","):
             arcs.append((parent.strip(), child))
 
-if len(states) != 37 or len(arcs) != 46 or len(set(arcs)) != 46:
+if len(states) != 37 or len(arcs) != 46 or len(arcs) != len(set(arcs)):
     raise SystemExit("Expected 37 variables and 46 distinct arcs in the ALARM BIF.")
 if any(parent not in states or child not in states for parent, child in arcs):
     raise SystemExit("The BIF contains an arc with an unknown variable.")
 
-with (raw_dir / "alarm.csv").open(encoding="utf-8-sig", newline="") as sample:
+with csv_path.open(encoding="utf-8-sig", newline="") as sample:
     reader = csv.reader(sample, strict=True)
     header = next(reader, [])
     if len(header) != len(states) or set(header) != set(states):
         raise SystemExit("Sample columns must match the 37 BIF variables.")
 
     count = 0
-    for row in reader:
+    for count, row in enumerate(reader, start=1):
         if len(row) != len(header):
             raise SystemExit(f"Line {reader.line_num}: incorrect number of fields.")
-        # Check that every cell value is a valid state for its corresponding variable
         for name, value in zip(header, row):
             if value not in states[name]:
                 raise SystemExit(f"Line {reader.line_num}, column {name}: invalid state {value!r}.")
-        count += 1
 
 if count != 5000:
     raise SystemExit(f"Expected 5000 records, found {count}.")
