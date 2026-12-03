@@ -9,4 +9,12 @@ int sample_read_header(
     size_t column_to_variable[]
 );
 
+int sample_load(
+    FILE *input, 
+    const Dictionary *dictionary,
+    unsigned char values[], 
+    size_t max_rows, 
+    size_t *row_count
+);
+
 #endif
