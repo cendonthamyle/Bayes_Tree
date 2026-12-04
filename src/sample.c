@@ -102,6 +102,11 @@ int sample_load(
         return 0;
     }
 
+    if (rows == 0){
+        fputs("Sample must contain at least one data record.\n", stderr);
+        return 0;
+    }
+
     *row_count = rows;
     return 1;
 }
