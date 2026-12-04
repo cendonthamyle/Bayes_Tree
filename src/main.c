@@ -1,5 +1,6 @@
+#include "chow_liu.h"
 #include "sample.h"
-#include <stdlib.h> 
+#include <stdlib.h>
 
 #define MAX_SAMPLE_ROWS 5000
 
@@ -32,6 +33,19 @@ int main(int argc, char *argv[]){
     fclose(input);
     if (!loaded){return EXIT_FAILURE;}
 
-    printf("Loaded %zu records and %zu variables.\n",row_count, dictionary.variable_count);
+    ChowLiuEdge edges[DICTIONARY_MAX_VARIABLES];
+    size_t edge_count = chow_liu_build(&dictionary, values, row_count, edges);
+
+    printf("Loaded %zu records and %zu variables.\n", row_count, dictionary.variable_count);
+    printf("Chow-Liu tree (%zu edges):\n", edge_count);
+    for (size_t i = 0; i < edge_count; ++i){
+        printf(
+            "  %s -- %s (MI = %.6f)\n",
+            dictionary.variables[edges[i].parent].name,
+            dictionary.variables[edges[i].child].name,
+            edges[i].weight
+        );
+    }
+
     return EXIT_SUCCESS;
 }
