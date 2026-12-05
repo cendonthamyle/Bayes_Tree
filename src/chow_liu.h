@@ -53,4 +53,12 @@ void chow_liu_describe_tree(
     ChowLiuTreeInfo *info
 );
 
+int chow_liu_orient_tree(
+    const ChowLiuEdge edges[],
+    size_t edge_count,
+    size_t variable_count,
+    size_t root,
+    ChowLiuDirectedTree *directed
+);
+
 #endif

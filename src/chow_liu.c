@@ -121,3 +121,62 @@ void chow_liu_describe_tree(
         info->total_weight += edges[i].weight;
     }
 }
+
+int chow_liu_orient_tree(
+    const ChowLiuEdge edges[],
+    size_t edge_count,
+    size_t variable_count,
+    size_t root,
+    ChowLiuDirectedTree *directed
+){
+    if (variable_count > DICTIONARY_MAX_VARIABLES ||
+        root >= variable_count ||
+        edge_count != variable_count - 1){
+        return 0;
+    }
+
+    size_t queue[DICTIONARY_MAX_VARIABLES];
+    unsigned char visited[DICTIONARY_MAX_VARIABLES] = {0};
+    size_t front = 0;
+    size_t back = 0;
+
+    directed->root = root;
+    directed->edge_count = 0;
+    directed->parent_by_node[root] = CHOW_LIU_NO_PARENT;
+
+    visited[root] = 1;
+    queue[back++] = root;
+
+    while (front < back){
+        size_t parent = queue[front++];
+
+        for (size_t i = 0; i < edge_count; ++i){
+            const ChowLiuEdge *edge = &edges[i];
+            size_t child;
+
+            if (edge->parent == parent){
+                child = edge->child;
+            } else if (edge->child == parent){
+                child = edge->parent;
+            } else {
+                continue;
+            }
+
+            if (visited[child]){
+                continue;
+            }
+
+            visited[child] = 1;
+            queue[back++] = child;
+            directed->parent_by_node[child] = parent;
+
+            directed->edges[directed->edge_count++] = (ChowLiuEdge){
+                .parent = parent,
+                .child = child,
+                .weight = edge->weight
+            };
+        }
+    }
+
+    return back == variable_count;
+}

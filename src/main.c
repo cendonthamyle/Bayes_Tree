@@ -58,15 +58,24 @@ int main(int argc, char *argv[]){
     ChowLiuTreeInfo tree;
     chow_liu_describe_tree(edges, edge_count, &tree);
 
+    ChowLiuDirectedTree directed;
+    if (!chow_liu_orient_tree(
+            edges, edge_count, dictionary.variable_count, root, &directed)){
+        fprintf(stderr, "Could not orient the Chow-Liu tree.\n");
+        return EXIT_FAILURE;
+    }
+
     printf("Loaded %zu records and %zu variables.\n", row_count, dictionary.variable_count);
     printf("Selected root: %s\n", dictionary.variables[root].name);
-    printf("Chow-Liu tree (%zu edges):\n", edge_count);
-    for (size_t i = 0; i < edge_count; ++i){
+    printf("Directed Chow-Liu tree (%zu edges):\n", directed.edge_count);
+    for (size_t i = 0; i < directed.edge_count; ++i){
+        const ChowLiuEdge *edge = &directed.edges[i];
+
         printf(
-            "  %s -- %s (MI = %.6f)\n",
-            dictionary.variables[edges[i].parent].name,
-            dictionary.variables[edges[i].child].name,
-            edges[i].weight
+            "  %s -> %s (MI = %.6f)\n",
+            dictionary.variables[edge->parent].name,
+            dictionary.variables[edge->child].name,
+            edge->weight
         );
     }
     printf("Tree weight (sum of edge MI): %.6f bits\n", tree.total_weight);
