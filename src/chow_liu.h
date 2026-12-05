@@ -1,5 +1,6 @@
 #ifndef BAYES_TREE_CHOW_LIU_H
 #define BAYES_TREE_CHOW_LIU_H
+#define CHOW_LIU_NO_PARENT DICTIONARY_MAX_VARIABLES
 
 #include "dictionary.h"
 #include <stddef.h>
@@ -9,6 +10,13 @@ typedef struct{
     size_t child;
     double weight;
 } ChowLiuEdge;
+
+typedef struct{
+    size_t root;
+    size_t parent_by_node[DICTIONARY_MAX_VARIABLES];
+    size_t edge_count;
+    ChowLiuEdge edges[DICTIONARY_MAX_VARIABLES - 1];
+} ChowLiuDirectedTree;
 
 #define CHOW_LIU_MAX_PAIRS \
     (DICTIONARY_MAX_VARIABLES * (DICTIONARY_MAX_VARIABLES - 1) / 2)
