@@ -16,6 +16,29 @@ static int compare_candidates(const void *left, const void *right){
     return 0;
 }
 
+size_t chow_liu_candidates(
+    const Dictionary *dictionary,
+    const unsigned char values[],
+    size_t row_count,
+    ChowLiuCandidate candidates[]
+){
+    if (dictionary == NULL || values == NULL || candidates == NULL ||
+        row_count == 0 || dictionary->variable_count > DICTIONARY_MAX_VARIABLES){
+        return 0;
+    }
+
+    size_t count = 0;
+    for (size_t u = 0; u < dictionary->variable_count; ++u){
+        for (size_t v = u + 1; v < dictionary->variable_count; ++v){
+            double weight = mutual_information(dictionary, values, row_count, u, v);
+            candidates[count++] = (ChowLiuCandidate){u, v, weight};
+        }
+    }
+
+    qsort(candidates, count, sizeof candidates[0], compare_candidates);
+    return count;
+}
+
 static size_t find_root(size_t parent[], size_t node){
     if (parent[node] != node){
         parent[node] = find_root(parent, parent[node]);
