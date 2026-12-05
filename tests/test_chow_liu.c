@@ -50,6 +50,27 @@ int main(void){
     double mi_ab = mutual_information(&chain, chain_values, 8, 0, 1);
     double mi_bc = mutual_information(&chain, chain_values, 8, 1, 2);
     assert(fabs((edges[0].weight + edges[1].weight) - (mi_ab + mi_bc)) <= 1e-12);
+    double mi_ac = mutual_information(&chain, chain_values, 8, 0, 2);
+
+    double weight_ab_bc = mi_ab + mi_bc;
+    double weight_ab_ac = mi_ab + mi_ac;
+    double weight_ac_bc = mi_ac + mi_bc;
+
+    double optimal_weight = fmax(weight_ab_bc, fmax(weight_ab_ac, weight_ac_bc));
+    double actual_weight = edges[0].weight + edges[1].weight;
+
+    assert(fabs(actual_weight - optimal_weight) <= 1e-12);
+
+    ChowLiuTreeInfo tree;
+    chow_liu_describe_tree(edges, count, &tree);
+
+    assert(tree.degree[0] == 1 && tree.neighbors[0][0] == 1);
+    assert(tree.degree[1] == 2);
+    assert((tree.neighbors[1][0] ==
+        0 && tree.neighbors[1][1] == 2) 
+        || (tree.neighbors[1][0] == 2 && tree.neighbors[1][1] == 0));
+    assert(tree.degree[2] == 1 && tree.neighbors[2][0] == 1);
+    assert(fabs(tree.total_weight - optimal_weight) <= 1e-12);
 
     Dictionary indep = {0};
     indep.variable_count = 3;

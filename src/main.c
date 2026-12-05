@@ -36,6 +36,9 @@ int main(int argc, char *argv[]){
     ChowLiuEdge edges[DICTIONARY_MAX_VARIABLES];
     size_t edge_count = chow_liu_build(&dictionary, values, row_count, edges);
 
+    ChowLiuTreeInfo tree;
+    chow_liu_describe_tree(edges, edge_count, &tree);
+
     printf("Loaded %zu records and %zu variables.\n", row_count, dictionary.variable_count);
     printf("Chow-Liu tree (%zu edges):\n", edge_count);
     for (size_t i = 0; i < edge_count; ++i){

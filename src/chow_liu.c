@@ -101,3 +101,23 @@ size_t chow_liu_build(
 
     return edge_count;
 }
+
+void chow_liu_describe_tree(
+    const ChowLiuEdge edges[],
+    size_t edge_count,
+    ChowLiuTreeInfo *info
+){
+    for (size_t node = 0; node < DICTIONARY_MAX_VARIABLES; ++node){
+        info->degree[node] = 0;
+    }
+    info->total_weight = 0.0;
+
+    for (size_t i = 0; i < edge_count; ++i){
+        size_t u = edges[i].parent;
+        size_t v = edges[i].child;
+
+        info->neighbors[u][info->degree[u]++] = v;
+        info->neighbors[v][info->degree[v]++] = u;
+        info->total_weight += edges[i].weight;
+    }
+}

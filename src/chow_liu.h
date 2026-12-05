@@ -33,4 +33,16 @@ size_t chow_liu_build(
     ChowLiuEdge edges[]
 );
 
+typedef struct{
+    size_t degree[DICTIONARY_MAX_VARIABLES];
+    size_t neighbors[DICTIONARY_MAX_VARIABLES][DICTIONARY_MAX_VARIABLES];
+    double total_weight;
+} ChowLiuTreeInfo;
+
+void chow_liu_describe_tree(
+    const ChowLiuEdge edges[],
+    size_t edge_count,
+    ChowLiuTreeInfo *info
+);
+
 #endif
