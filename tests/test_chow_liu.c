@@ -79,9 +79,9 @@ int main(void){
 
     count = chow_liu_build(&indep, indep_values, 8, edges);
     assert(count == 2);
-    assert(edges[0].parent != edges[0].child);
-    assert(edges[1].parent != edges[1].child);
-    assert(edges[0].child != edges[1].child);
+    assert(has_edge(edges, count, 0, 1));
+    assert(has_edge(edges, count, 0, 2));
+    assert(!has_edge(edges, count, 1, 2));
 
     puts("Chow-Liu test passed.");
     return EXIT_SUCCESS;
