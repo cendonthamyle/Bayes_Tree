@@ -49,6 +49,7 @@ int main(int argc, char *argv[]){
             edges[i].weight
         );
     }
-
+    printf("Tree weight (sum of edge MI): %.6f bits\n", tree.total_weight);
+    
     return EXIT_SUCCESS;
 }
