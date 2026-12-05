@@ -68,6 +68,15 @@ int main(void){
         1, 1, 1
     };
 
+    ChowLiuCandidate candidates[CHOW_LIU_MAX_PAIRS];
+    size_t candidate_count =
+        chow_liu_candidates(&indep, indep_values, 8, candidates);
+
+    assert(candidate_count == 3);
+    assert(candidates[0].u == 0 && candidates[0].v == 1);
+    assert(candidates[1].u == 0 && candidates[1].v == 2);
+    assert(candidates[2].u == 1 && candidates[2].v == 2);
+
     count = chow_liu_build(&indep, indep_values, 8, edges);
     assert(count == 2);
     assert(edges[0].parent != edges[0].child);

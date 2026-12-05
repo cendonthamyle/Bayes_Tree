@@ -10,6 +10,22 @@ typedef struct{
     double weight;
 } ChowLiuEdge;
 
+#define CHOW_LIU_MAX_PAIRS \
+    (DICTIONARY_MAX_VARIABLES * (DICTIONARY_MAX_VARIABLES - 1) / 2)
+
+typedef struct{
+    size_t u;
+    size_t v;
+    double weight;
+} ChowLiuCandidate;
+
+size_t chow_liu_candidates(
+    const Dictionary *dictionary,
+    const unsigned char values[],
+    size_t row_count,
+    ChowLiuCandidate candidates[]
+);
+
 size_t chow_liu_build(
     const Dictionary *dictionary,
     const unsigned char values[],

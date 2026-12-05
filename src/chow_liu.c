@@ -1,6 +1,45 @@
 #include "chow_liu.h"
 #include "mutual_info.h"
 
+#include <stdlib.h>
+
+static int compare_candidates(const void *left, const void *right){
+    const ChowLiuCandidate *a = left;
+    const ChowLiuCandidate *b = right;
+
+    if (a->weight > b->weight) return -1;
+    if (a->weight < b->weight) return 1;
+    if (a->u < b->u) return -1;
+    if (a->u > b->u) return 1;
+    if (a->v < b->v) return -1;
+    if (a->v > b->v) return 1;
+    return 0;
+}
+
+size_t chow_liu_candidates(
+    const Dictionary *dictionary,
+    const unsigned char values[],
+    size_t row_count,
+    ChowLiuCandidate candidates[]
+){
+    if (dictionary == NULL || values == NULL || candidates == NULL ||
+        row_count == 0 || dictionary->variable_count > DICTIONARY_MAX_VARIABLES){
+        return 0;
+    }
+
+    size_t count = 0;
+
+    for (size_t u = 0; u < dictionary->variable_count; ++u){
+        for (size_t v = u + 1; v < dictionary->variable_count; ++v){
+            double weight = mutual_information(dictionary, values, row_count, u, v);
+            candidates[count++] = (ChowLiuCandidate){u, v, weight};
+        }
+    }
+
+    qsort(candidates, count, sizeof candidates[0], compare_candidates);
+    return count;
+}
+
 size_t chow_liu_build(
     const Dictionary *dictionary,
     const unsigned char values[],
