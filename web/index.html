@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ALARM — Árvore de Chow–Liu</title>
+    <link rel="stylesheet" href="./alarm.css">
+    <script defer src="./dados_rede.js"></script>
+    <script defer src="./vendor/vis-network.min.js"></script>
+    <script defer src="./alarm.js"></script>
+</head>
+<body>
+    <main id="alarm-sequence">
+        <h1>Árvore de Chow–Liu do ALARM</h1>
+
+        <div class="controls">
+            <button type="button" data-alarm="play" disabled>Reproduzir</button>
+            <button type="button" data-alarm="next" disabled>Próximo passo</button>
+            <button type="button" data-alarm="reset" disabled>Reiniciar</button>
+            <label for="alarm-layout">Layout</label>
+            <select id="alarm-layout" disabled>
+                <option value="hierarchical">Hierárquico</option>
+                <option value="free">Livre</option>
+            </select>
+            <button type="button" data-alarm="fit" disabled>Ajustar à tela</button>
+            <output aria-live="polite"></output>
+        </div>
+
+        <div class="stage">
+            <div class="tree" aria-label="Árvore orientada do ALARM"
+                 tabindex="0" hidden></div>
+            <div class="pool" aria-label="Variáveis ainda sem ligação"></div>
+        </div>
+    </main>
+</body>
+</html>
