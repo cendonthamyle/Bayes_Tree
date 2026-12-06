@@ -114,8 +114,7 @@ int main(int argc, char *argv[]){
     );
 
     printf("Loaded %zu records and %zu variables.\n", row_count, dictionary.variable_count);
-    printf("Selected root: %s\n", dictionary.variables[root].name);
-    printf("Directed Chow-Liu tree (%zu edges):\n", directed.edge_count);
+    printf("Selected root: %s\n", dictionary.variables[directed.root].name);    printf("Directed Chow-Liu tree (%zu edges):\n", directed.edge_count);
     for (size_t i = 0; i < directed.edge_count; ++i){
         const ChowLiuEdge *edge = &directed.edges[i];
 
