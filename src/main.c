@@ -1,5 +1,7 @@
 #include "chow_liu.h"
 #include "sample.h"
+#include "network_export.h"
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -49,9 +51,29 @@ static void print_probabilities(
 }
 
 int main(int argc, char *argv[]){
-    if (argc != 3 && (argc != 5 || strcmp(argv[3], "--root") != 0)){
+    const char *root_name = NULL;
+    int should_export = 0;
+    int valid_arguments = argc >= 3;
+
+    for (int index = 3; index < argc; ++index){
+        if (strcmp(argv[index], "--root") == 0 &&
+            root_name == NULL && index + 1 < argc &&
+            strcmp(argv[index + 1], "--export") != 0 &&
+            strcmp(argv[index + 1], "--root") != 0){
+            ++index;
+            root_name = argv[index];
+        } else if (strcmp(argv[index], "--export") == 0 && should_export == 0){
+            should_export = 1;
+        } else{
+            valid_arguments = 0;
+            break;
+        }
+    }
+
+    if (valid_arguments == 0){
         fprintf(stderr,
-                "Usage: %s <sample.csv> <dictionary.csv> [--root <variable>]\n",
+                "Usage: %s <sample.csv> <dictionary.csv> "
+                "[--root <variable>] [--export]\n",
                 argv[0]);
         return EXIT_FAILURE;
     }
@@ -69,8 +91,7 @@ int main(int argc, char *argv[]){
 
     size_t root = 0;
 
-    if (argc == 5) {
-        const char *root_name = argv[4];
+    if (root_name != NULL){
 
         while (root < dictionary.variable_count &&
             strcmp(dictionary.variables[root].name, root_name) != 0){
@@ -128,6 +149,14 @@ int main(int argc, char *argv[]){
     printf("Tree weight (sum of edge MI): %.6f bits\n", tree.total_weight);
 
     print_probabilities(&dictionary, &directed, &probabilities);
+
+    if (should_export){
+        if (export_network_js(&dictionary, &directed) == 0){
+            return EXIT_FAILURE;
+        }
+
+        puts("Exported network to web/dados_rede.js");
+    }
 
     return EXIT_SUCCESS;
 }
