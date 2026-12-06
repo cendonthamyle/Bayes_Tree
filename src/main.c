@@ -5,6 +5,49 @@
 
 #define MAX_SAMPLE_ROWS 5000
 
+static void print_probabilities(
+    const Dictionary *dictionary,
+    const ChowLiuDirectedTree *directed,
+    const ChowLiuProbabilities *probabilities
+){
+    printf("\nVariable\tState\tParent\tParent state\tProbability\n");
+
+    for (size_t node = 0; node < dictionary->variable_count; ++node){
+        const Variable *variable = &dictionary->variables[node];
+        size_t parent_id = directed->parent_by_node[node];
+
+        if (parent_id == CHOW_LIU_NO_PARENT){
+            for (size_t state = 0; state < variable->state_count; ++state){
+                double probability = probabilities->by_node[node][0][state];
+
+                printf("%s\t%s\t\t\t%.6f\n",
+                       variable->name,
+                       variable->states[state],
+                       probability);
+            }
+            continue;
+        }
+
+        const Variable *parent = &dictionary->variables[parent_id];
+
+        for (size_t parent_state = 0;
+             parent_state < parent->state_count;
+             ++parent_state){
+            for (size_t state = 0; state < variable->state_count; ++state){
+                double probability =
+                    probabilities->by_node[node][parent_state][state];
+
+                printf("%s\t%s\t%s\t%s\t%.6f\n",
+                       variable->name,
+                       variable->states[state],
+                       parent->name,
+                       parent->states[parent_state],
+                       probability);
+            }
+        }
+    }
+}
+
 int main(int argc, char *argv[]){
     if (argc != 3 && (argc != 5 || strcmp(argv[3], "--root") != 0)){
         fprintf(stderr,
@@ -65,6 +108,11 @@ int main(int argc, char *argv[]){
         return EXIT_FAILURE;
     }
 
+    ChowLiuProbabilities probabilities;
+    chow_liu_estimate_probabilities(
+        &dictionary, values, row_count, &directed, &probabilities
+    );
+
     printf("Loaded %zu records and %zu variables.\n", row_count, dictionary.variable_count);
     printf("Selected root: %s\n", dictionary.variables[root].name);
     printf("Directed Chow-Liu tree (%zu edges):\n", directed.edge_count);
@@ -79,6 +127,8 @@ int main(int argc, char *argv[]){
         );
     }
     printf("Tree weight (sum of edge MI): %.6f bits\n", tree.total_weight);
+
+    print_probabilities(&dictionary, &directed, &probabilities);
 
     return EXIT_SUCCESS;
 }
