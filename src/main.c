@@ -7,11 +7,11 @@
 
 int main(int argc, char *argv[]){
     if (argc != 3 && (argc != 5 || strcmp(argv[3], "--root") != 0)){
-    fprintf(stderr,
-            "Usage: %s <sample.csv> <dictionary.csv> [--root <variable>]\n",
-            argv[0]);
-    return EXIT_FAILURE;
-}
+        fprintf(stderr,
+                "Usage: %s <sample.csv> <dictionary.csv> [--root <variable>]\n",
+                argv[0]);
+        return EXIT_FAILURE;
+    }
 
     FILE *input = fopen(argv[2], "r");
     if (input == NULL){
@@ -60,7 +60,7 @@ int main(int argc, char *argv[]){
 
     ChowLiuDirectedTree directed;
     if (!chow_liu_orient_tree(
-            edges, edge_count, dictionary.variable_count, root, &directed)){
+            &tree, edges, edge_count, dictionary.variable_count, root, &directed)){
         fprintf(stderr, "Could not orient the Chow-Liu tree.\n");
         return EXIT_FAILURE;
     }
@@ -79,6 +79,6 @@ int main(int argc, char *argv[]){
         );
     }
     printf("Tree weight (sum of edge MI): %.6f bits\n", tree.total_weight);
-    
+
     return EXIT_SUCCESS;
 }

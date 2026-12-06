@@ -44,6 +44,7 @@ size_t chow_liu_build(
 typedef struct{
     size_t degree[DICTIONARY_MAX_VARIABLES];
     size_t neighbors[DICTIONARY_MAX_VARIABLES][DICTIONARY_MAX_VARIABLES];
+    size_t neighbor_edge_indices[DICTIONARY_MAX_VARIABLES][DICTIONARY_MAX_VARIABLES];
     double total_weight;
 } ChowLiuTreeInfo;
 
@@ -54,11 +55,27 @@ void chow_liu_describe_tree(
 );
 
 int chow_liu_orient_tree(
+    const ChowLiuTreeInfo *tree,
     const ChowLiuEdge edges[],
     size_t edge_count,
     size_t variable_count,
     size_t root,
     ChowLiuDirectedTree *directed
+);
+
+typedef struct{
+    double by_node
+        [DICTIONARY_MAX_VARIABLES]
+        [DICTIONARY_MAX_STATES]
+        [DICTIONARY_MAX_STATES];
+} ChowLiuProbabilities;
+
+void chow_liu_estimate_probabilities(
+    const Dictionary *dictionary,
+    const unsigned char values[],
+    size_t row_count,
+    const ChowLiuDirectedTree *directed,
+    ChowLiuProbabilities *probabilities
 );
 
 #endif

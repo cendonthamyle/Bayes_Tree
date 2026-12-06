@@ -115,14 +115,19 @@ void chow_liu_describe_tree(
     for (size_t i = 0; i < edge_count; ++i){
         size_t u = edges[i].parent;
         size_t v = edges[i].child;
+        size_t slot_u = info->degree[u]++;
+        size_t slot_v = info->degree[v]++;
 
-        info->neighbors[u][info->degree[u]++] = v;
-        info->neighbors[v][info->degree[v]++] = u;
+        info->neighbors[u][slot_u] = v;
+        info->neighbor_edge_indices[u][slot_u] = i;
+        info->neighbors[v][slot_v] = u;
+        info->neighbor_edge_indices[v][slot_v] = i;
         info->total_weight += edges[i].weight;
     }
 }
 
 int chow_liu_orient_tree(
+    const ChowLiuTreeInfo *tree,
     const ChowLiuEdge edges[],
     size_t edge_count,
     size_t variable_count,
@@ -150,22 +155,12 @@ int chow_liu_orient_tree(
     while (front < back){
         size_t parent = queue[front++];
 
-        for (size_t i = 0; i < edge_count; ++i){
-            const ChowLiuEdge *edge = &edges[i];
-            size_t child;
+        for (size_t i = 0; i < tree->degree[parent]; ++i){
+            size_t child = tree->neighbors[parent][i];
 
-            if (edge->parent == parent){
-                child = edge->child;
-            } else if (edge->child == parent){
-                child = edge->parent;
-            } else {
-                continue;
-            }
+            if (visited[child]){continue;}
 
-            if (visited[child]){
-                continue;
-            }
-
+            size_t edge_index = tree->neighbor_edge_indices[parent][i];
             visited[child] = 1;
             queue[back++] = child;
             directed->parent_by_node[child] = parent;
@@ -173,10 +168,51 @@ int chow_liu_orient_tree(
             directed->edges[directed->edge_count++] = (ChowLiuEdge){
                 .parent = parent,
                 .child = child,
-                .weight = edge->weight
+                .weight = edges[edge_index].weight
             };
         }
     }
 
     return back == variable_count;
+}
+
+void chow_liu_estimate_probabilities(
+    const Dictionary *dictionary,
+    const unsigned char values[],
+    size_t row_count,
+    const ChowLiuDirectedTree *directed,
+    ChowLiuProbabilities *probabilities
+){
+    size_t variable_count = dictionary->variable_count;
+
+    for (size_t node = 0; node < variable_count; ++node){
+        size_t counts[DICTIONARY_MAX_STATES][DICTIONARY_MAX_STATES] = {0};
+        size_t totals[DICTIONARY_MAX_STATES] = {0};
+
+        size_t parent = directed->parent_by_node[node];
+        int is_root = parent == CHOW_LIU_NO_PARENT;
+        size_t state_count = dictionary->variables[node].state_count;
+        size_t parent_state_count =
+            is_root ? 1 : dictionary->variables[parent].state_count;
+
+        for (size_t row = 0; row < row_count; ++row){
+            const unsigned char *record = &values[row * variable_count];
+            size_t parent_state = is_root ? 0 : record[parent];
+            size_t state = record[node];
+
+            ++counts[parent_state][state];
+            ++totals[parent_state];
+        }
+
+        for (size_t parent_state = 0;
+             parent_state < parent_state_count;
+             ++parent_state){
+            double denominator = (double)totals[parent_state] + state_count;
+
+            for (size_t state = 0; state < state_count; ++state){
+                probabilities->by_node[node][parent_state][state] =
+                    (counts[parent_state][state] + 1.0) / denominator;
+            }
+        }
+    }
 }
