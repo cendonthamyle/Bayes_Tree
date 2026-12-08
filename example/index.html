@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kruskal passo a passo</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; color: #162433; background: #f3f6fb; }
+    main { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+    #grafo { height: 20rem; background: white; border: 1px solid #bccade; border-radius: .75rem; }
+    button { font: inherit; padding: .4rem .7rem; }
+    .rejeitada { color: #a51818; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kruskal passo a passo</h1>
+    <p>Árvore geradora mínima. Linha tracejada indica uma aresta rejeitada por formar ciclo.</p>
+    <div id="grafo" aria-label="Grafo das arestas examinadas por Kruskal"></div>
+    <p><button id="voltar" disabled>Voltar</button> <button id="avancar" disabled>Próxima aresta</button></p>
+    <p id="estado" role="status">Execute make -C example para gerar a demonstração.</p>
+    <ol id="historico"></ol>
+  </main>
+  <script src="../web/vendor/vis-network.min.js"></script>
+  <script src="dados.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+8 16
+C F 22
+A B 10
+E H 37
+B D 15
+A H 4
+F H 26
+A C 12
+B H 9
+D E 35
+C G 20
+B G 24
+A F 42
+D H 11
+C E 18
+F G 19
+A E 33
