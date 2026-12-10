@@ -6,6 +6,7 @@ window.dadosKruskal = {vertices: 8, passos: [
   {origem: 'A', destino: 'C', peso: 12, aceita: true},
   {origem: 'B', destino: 'D', peso: 15, aceita: false},
   {origem: 'C', destino: 'E', peso: 18, aceita: true},
-  {origem: 'F', destino: 'G', peso: 19, aceita: true},
+  {origem: 'E', destino: 'H', peso: 19, aceita: false},
   {origem: 'C', destino: 'G', peso: 20, aceita: true},
-], pesoTotal: 93, conectada: true};
+  {origem: 'C', destino: 'F', peso: 22, aceita: true},
+], pesoTotal: 96, conectada: true};

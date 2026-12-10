@@ -4,7 +4,7 @@
 **Nome:** Thamyle Cendon Silva\
 **Matrícula:** 20250114138\
 **Algoritmo escolhido:** Algoritmo de Kruskal\
-**Vídeo da apresentação:** [[link do vídeo](https://drive.google.com/file/d/1YRQ6TI6q-snkGOieO0Wv8ouLOnYDF3Fp/view?usp=sharing)]
+**Vídeo da apresentação:** [[link do vídeo](https://drive.google.com/file/d/15i3ch2o3-oE7995CagHOBAjioE50ooQt/view?usp=sharing)]
 
 OBS.: O vídeo possui 16 minutos, mas o principal foi mostrado com 11 minutos.
 
